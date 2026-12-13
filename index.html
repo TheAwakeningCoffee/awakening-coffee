@@ -465,6 +465,7 @@
           <div class="hero-actions">
             <a class="btn btn-amber" href="#awakenings">The three awakenings</a>
             <a class="btn btn-ghost" href="#ritual">Try the ritual</a>
+            <button class="btn btn-ghost" id="shareBtn" type="button">Share</button>
           </div>
         </div>
       </div>
@@ -731,6 +732,25 @@
           render();
         });
         render();
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var btn = document.getElementById('shareBtn');
+        var url = 'https://theawakeningcoffee.com/?v=2';
+        btn.addEventListener('click', async function () {
+          var data = { title: 'Awakening Coffee — Coffee for the Conscious', text: 'Coffee for people waking up to their lives, one honest morning at a time.', url: url };
+          if (navigator.share) {
+            try { await navigator.share(data); } catch (e) {}
+          } else {
+            try {
+              await navigator.clipboard.writeText(url);
+              btn.textContent = 'Link copied';
+              setTimeout(function () { btn.textContent = 'Share'; }, 2000);
+            } catch (e) { window.prompt('Copy this link:', url); }
+          }
+        });
       })();
     </script>
   </body>
