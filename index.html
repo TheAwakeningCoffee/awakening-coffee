@@ -738,9 +738,9 @@
     <script>
       (function () {
         var btn = document.getElementById('shareBtn');
-        var url = 'https://theawakeningcoffee.com/?v=2';
+        var url = 'https://theawakeningcoffee.com/?v=3';
         btn.addEventListener('click', async function () {
-          var data = { title: 'Awakening Coffee — Coffee for the Conscious', text: 'Coffee for people waking up to their lives, one honest morning at a time.', url: url };
+          var data = { url: url };
           if (navigator.share) {
             try { await navigator.share(data); } catch (e) {}
           } else {
