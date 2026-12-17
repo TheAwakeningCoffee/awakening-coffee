@@ -16,16 +16,19 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Awakening Coffee logo" />
+    <meta property="og:image:alt" content="The Awakening Coffee logo preview card" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="The Awakening Coffee — Coffee for the Conscious" />
     <meta name="twitter:description" content="Coffee for people waking up to their lives, one honest morning at a time." />
     <meta name="twitter:image" content="https://theawakeningcoffee.com/link-preview.jpg" />
     <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
     <link rel="shortcut icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2ede4" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#150c04" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Archivo:wght@400;600&display=swap" rel="stylesheet" />
     <style>
       :root {
         --bg: #f2ede4;
@@ -103,7 +106,7 @@
         color: #ffeeda;
         text-decoration: none;
         font-size: 0.92rem;
-        font-weight: 500;
+        font-weight: 400;
         padding: 0.65rem 0.8rem;
         min-height: 2.75rem;
         display: inline-flex;
@@ -205,7 +208,7 @@
       .manifesto .big {
         font-family: var(--serif);
         font-size: clamp(1.7rem, 4.2vw, 2.6rem);
-        font-weight: 500;
+        font-weight: 600;
         line-height: 1.3;
         max-width: 26ch;
         margin: 0 0 2.2rem;
@@ -360,7 +363,7 @@
       .coming-row p { margin: 0; color: var(--ink-soft); max-width: 34rem; }
       .status {
         font-size: 0.85rem;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.09em;
         text-transform: uppercase;
         color: var(--accent-strong);
@@ -386,7 +389,7 @@
       }
       .log-date {
         font-size: 0.88rem;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.07em;
         text-transform: uppercase;
         color: var(--accent-strong);
@@ -446,6 +449,7 @@
       .founding-form input:focus { outline:3px solid color-mix(in srgb, var(--amber) 45%, transparent); border-color:var(--accent); }
       .founding-form button { min-height:3.1rem; cursor:pointer; }
       .form-status { margin-top:1rem; font-weight:600; }
+      .privacy-note { margin-top:1rem; font-size:.9rem; color:var(--ink-soft); }
       @media (max-width: 760px) { .founding-form { grid-template-columns:1fr; } .founding-form button { width:100%; } }
     </style>
   </head>
@@ -580,7 +584,7 @@
                   <div class="timer-clock" id="clock">3:00</div>
                 </div>
                 <div class="timer-body">
-                  <p class="timer-phase" id="phase">Ready when you are</p>
+                  <p class="timer-phase" id="phase" aria-live="polite">Ready when you are</p>
                   <p class="timer-note" id="phaseNote">Three minutes, start to finish — bloom, pour, draw down. Press start when the kettle's hot.</p>
                   <div class="timer-controls">
                     <button class="btn btn-night" id="startBtn" type="button">Start the ritual</button>
@@ -643,6 +647,7 @@
             <input type="hidden" name="pageHistory" value="0" />
             <button class="btn btn-amber" type="submit">Join the founding list</button>
           </form>
+          <p class="privacy-note">We use your email only for founding-list news. We do not sell it. To be removed, email <a href="mailto:the.awakening.coffee.brand@gmail.com?subject=Remove%20me%20from%20the%20founding%20list">the.awakening.coffee.brand@gmail.com</a>.</p>
           <iframe name="foundingFormTarget" id="foundingFormTarget" title="Founding list signup" hidden></iframe>
           <p class="form-status" id="foundingFormStatus" role="status" aria-live="polite"></p>
         </div>
@@ -693,7 +698,28 @@
         var running = false;
         var endAt = 0;
         var tick = null;
+        var audioCtx = null;
 
+        function chime() {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            [523.25, 783.99].forEach(function (freq, i) {
+              var osc = audioCtx.createOscillator();
+              var gain = audioCtx.createGain();
+              var t = audioCtx.currentTime + i * 0.18;
+              osc.type = 'sine'; osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+              osc.connect(gain); gain.connect(audioCtx.destination);
+              osc.start(t); osc.stop(t + 0.6);
+            });
+          } catch (e) {}
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        }
         function fmt(s) {
           s = Math.max(0, Math.ceil(s));
           return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -738,7 +764,7 @@
           startBtn.textContent = 'Pause';
           tick = setInterval(function () {
             remaining = Math.max(0, (endAt - Date.now()) / 1000);
-            if (remaining <= 0) { stop(); }
+            if (remaining <= 0) { stop(); chime(); }
             render();
           }, 200);
           render();
@@ -758,7 +784,7 @@
     <script>
       (function () {
         var btn = document.getElementById('shareBtn');
-        var url = 'https://theawakeningcoffee.com/?v=3';
+        var url = 'https://theawakeningcoffee.com/?v=3&utm_source=share';
         btn.addEventListener('click', async function () {
           var data = { url: url };
           if (navigator.share) {
